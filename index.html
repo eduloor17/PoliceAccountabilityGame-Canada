@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Accountability Panel: Reflective Scenarios</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f9fb; /* Light background */
+        }
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        .choice-button {
+            transition: all 0.2s ease-in-out;
+            cursor: pointer;
+            border: 2px solid #3b82f6; /* Blue border */
+        }
+        .choice-button:hover {
+            background-color: #dbeafe; /* Light blue hover */
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(59, 130, 246, 0.2);
+        }
+        .reflection-box {
+            border-left: 5px solid #10b981; /* Green accent */
+            background-color: #ecfdf5; /* Light green background */
+        }
+        .action-needed {
+            animation: pulse-border 1.5s infinite;
+        }
+        @keyframes pulse-border {
+            0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(59, 130, 246, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+        }
+    </style>
+</head>
+<body class="p-4">
+
+<div class="container">
+    <h1 class="text-4xl font-bold text-gray-800 mb-2">The Accountability Panel</h1>
+    <p class="text-gray-600 mb-8">Choose the most responsible and systemic-aware course of action for each scenario. The goal is reflection, not finding a single "correct" answer.</p>
+
+    <div id="game-content">
+        <!-- Scenario and Result will be injected here -->
+    </div>
+
+    <div class="text-center mt-10">
+        <button id="next-scenario-btn" class="hidden px-8 py-3 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 transition duration-150" onclick="loadNextScenario()">
+            Next Scenario <i class="fas fa-arrow-right ml-2"></i>
+        </button>
+        <button id="restart-btn" class="hidden px-8 py-3 bg-gray-500 text-white font-semibold rounded-lg shadow-md hover:bg-gray-600 transition duration-150" onclick="restartGame()">
+            Restart Game
+        </button>
+    </div>
+</div>
+
+<script>
+    const scenarios = [
+        {
+            id: 1,
+            title: "Scenario 1: Wellness Check Gone Wrong",
+            prompt: "A 911 call reports a man in mental distress pacing outside his home. Police arrive before a dedicated crisis team. The man holds a piece of wood. An officer must decide the immediate action.",
+            choices: [
+                { text: "Immediately order the man to drop the object, approaching with Taser drawn to ensure compliance.", resultId: "result_1a" },
+                { text: "Hold position, use a calm tone to de-escalate, and wait for the mental health crisis team to arrive, communicating with them constantly.", resultId: "result_1b" },
+                { text: "Approach slowly, maintain distance, but draw a service weapon to signal the severity of the situation.", resultId: "result_1c" },
+            ],
+        },
+        {
+            id: 2,
+            title: "Scenario 2: Disproportionate Carding",
+            prompt: "An analysis shows a district's stop-and-search data overwhelmingly targets Black and Indigenous youth (disproportionate impact, Slide 5). As Police Chief, how do you address this finding?",
+            choices: [
+                { text: "Issue a statement stating the data is flawed and increase training on 'identifying suspicious behaviour' across the board.", resultId: "result_2a" },
+                { text: "Immediately suspend the practice of 'random' street checks and launch an external audit guided by community leaders and human rights experts.", resultId: "result_2b" },
+                { text: "Implement mandatory unconscious bias training for all officers, but keep the current street check policy in place.", resultId: "result_2c" },
+            ],
+        },
+        {
+            id: 3,
+            title: "Scenario 3: Implementing Anti-Racism Policy",
+            prompt: "The government mandates adherence to the 'Equity in Systems' pillar (Slide 9). Your department handles hiring. To achieve equity, you decide to change recruitment practices. What is the most effective change?",
+            choices: [
+                { text: "Lower minimum fitness standards to broaden the pool of candidates.", resultId: "result_3a" },
+                { text: "Partner with community organizations and cultural centers in racialized neighbourhoods to recruit candidates and revamp the curriculum to focus on conflict resolution and human rights.", resultId: "result_3b" },
+                { text: "Set strict quotas based on the local demographic makeup, regardless of application quality.", resultId: "result_3c" },
+            ],
+        },
+        {
+            id: 4,
+            title: "Scenario 4: Lack of Transparency",
+            prompt: "Following a high-profile incident (similar to Slide 6), the public demands the release of all bodycam footage and internal reports. Your legal team advises against it for fear of litigation.",
+            choices: [
+                { text: "Refuse to release any footage until all legal proceedings are complete (potentially years later).", resultId: "result_4a" },
+                { text: "Release anonymized, edited footage of key moments to appease the public while protecting the integrity of the investigation.", resultId: "result_4b" },
+                { text: "Release the full, unedited footage and internal reports to the independent oversight body immediately, citing the Human Rights Commission's call for accountability (Slide 10).", resultId: "result_4c" },
+            ],
+        }
+    ];
+
+    const results = {
+        "result_1a": {
+            headline: "Escalation Confirmed",
+            systemicIssue: "Failure to prioritize de-escalation in mental health crises. The officer's immediate use-of-force stance heightened the tension, often leading to tragic outcomes for individuals in distress.",
+            discussionPrompt: "How can funding or policy be shifted to ensure non-police personnel handle most mental health calls? (Relevance to Justice Reform, Slide 9)",
+        },
+        "result_1b": {
+            headline: "De-escalation Prioritized",
+            systemicIssue: "This choice aligns with best practices for crisis management. It acknowledges the need for specialized intervention, reducing the risk of violence and preventing the situation from becoming a police-involved death statistic.",
+            discussionPrompt: "Reflect on PM Trudeau's quote (Slide 7): How does this action better fulfill the potential of all citizens?",
+        },
+        "result_1c": {
+            headline: "Mixed Signal",
+            systemicIssue: "Drawing a weapon, even for control, introduces an element of threat, which can be misread by someone in distress. This often leads to unnecessary use-of-force incidents.",
+            discussionPrompt: "Where is the line between officer safety and community safety in situations involving mental health?",
+        },
+        "result_2a": {
+            headline: "Denial of Bias",
+            systemicIssue: "Ignoring or dismissing data perpetuates systemic racism, as it avoids accountability and fails to acknowledge the lived experience of racialized communities. This directly contradicts the Human Rights Commission's role.",
+            discussionPrompt: "Why is 'data is flawed' a common institutional response to evidence of systemic racism?",
+        },
+        "result_2b": {
+            headline: "Systemic Accountability",
+            systemicIssue: "This is the most impactful step, directly addressing the practice contributing to disproportionate impact. Community leadership ensures transparency and trust, aligning with the core goals of an Anti-Racism Strategy.",
+            discussionPrompt: "How does the history of policing (Slide 3) make this type of systemic reform essential?",
+        },
+        "result_2c": {
+            headline: "Superficial Fix",
+            systemicIssue: "Unconscious bias training alone is often seen as a token effort that fails to change policy or institutional culture. The bias is embedded in the policy, not just individual officers.",
+            discussionPrompt: "Explain the difference between individual bias and **systemic** racism.",
+        },
+        "result_3a": {
+            headline: "Unfocused Effort",
+            systemicIssue: "Focusing solely on lowering standards can compromise operational effectiveness and may not address the cultural barriers that deter racialized candidates from applying in the first place.",
+            discussionPrompt: "What are the risks of using quotas versus fostering genuine inclusion and recruitment?",
+        },
+        "result_3b": {
+            headline: "True Equity in Systems",
+            systemicIssue: "This approach tackles both access and culture. Partnering with the community increases trust and provides legitimate pathways for diverse applicants, leading to meaningful long-term change.",
+            discussionPrompt: "How does this recruitment strategy reflect the 'Empowerment' pillar (Slide 9)?",
+        },
+        "result_3c": {
+            headline: "Legal and Cultural Risk",
+            systemicIssue: "While well-intentioned, strict quotas can lead to legal challenges and internal resentment. Equity is better served by removing systemic barriers rather than imposing rigid numerical targets.",
+            discussionPrompt: "How do you measure true progress toward equity beyond just raw statistics?",
+        },
+        "result_4a": {
+            headline: "Public Trust Erosion",
+            systemicIssue: "Delayed or denied access to information fuels public mistrust and anger, reinforcing the perception that law enforcement operates with impunity. This undermines future accountability efforts.",
+            discussionPrompt: "How does a lack of transparency impact intergenerational trauma and community-police relations (Slide 3)?",
+        },
+        "result_4b": {
+            headline: "Controlled Narrative",
+            systemicIssue: "Editing footage, even with good intentions, can be perceived as manipulating the narrative, which fails to meet the standard of independent accountability demanded by the public.",
+            discussionPrompt: "Why is unedited data and reporting crucial for genuine accountability and reform?",
+        },
+        "result_4c": {
+            headline: "Transparency and Accountability Championed",
+            systemicIssue: "Immediate and full transparency, especially to independent bodies, is the strongest action to rebuild public trust and demonstrate commitment to human rights obligations, even if it creates short-term institutional discomfort.",
+            discussionPrompt: "How do actions like this support the CHRC's role in advocating for systemic change (Slide 10)?",
+        },
+    };
+
+    let currentScenarioIndex = 0;
+    const gameContent = document.getElementById('game-content');
+    const nextBtn = document.getElementById('next-scenario-btn');
+    const restartBtn = document.getElementById('restart-btn');
+
+    function loadScenario(index) {
+        if (index >= scenarios.length) {
+            showEndScreen();
+            return;
+        }
+
+        currentScenarioIndex = index;
+        const scenario = scenarios[index];
+
+        let html = `
+            <div class="p-6 bg-gray-50 rounded-lg mb-8 action-needed">
+                <h2 class="text-2xl font-bold text-gray-700 mb-2">Scenario ${scenario.id}: ${scenario.title}</h2>
+                <p class="text-gray-600">${scenario.prompt}</p>
+            </div>
+            <h3 class="text-xl font-semibold text-gray-700 mb-4">Choose Your Action:</h3>
+            <div class="space-y-4">
+        `;
+
+        scenario.choices.forEach((choice, i) => {
+            html += `
+                <button class="choice-button w-full text-left p-4 rounded-lg bg-white shadow hover:shadow-lg transition-shadow"
+                    onclick="handleChoice('${choice.resultId}', this)">
+                    <span class="font-bold text-blue-600 mr-2">${String.fromCharCode(65 + i)}:</span> ${choice.text}
+                </button>
+            `;
+        });
+
+        html += `</div><div id="result-area" class="mt-8 hidden"></div>`;
+        gameContent.innerHTML = html;
+        nextBtn.classList.add('hidden');
+        document.querySelector('.action-needed').classList.remove('action-needed');
+    }
+
+    function handleChoice(resultId, button) {
+        const allButtons = gameContent.querySelectorAll('.choice-button');
+        allButtons.forEach(btn => {
+            btn.setAttribute('disabled', 'true');
+            btn.classList.remove('choice-button', 'bg-white');
+            btn.classList.add('bg-gray-200', 'cursor-not-allowed', 'opacity-75');
+            btn.style.border = 'none';
+        });
+
+        button.classList.remove('bg-gray-200', 'opacity-75');
+        button.classList.add('bg-blue-500', 'text-white', 'shadow-xl');
+        button.style.border = '2px solid #3b82f6';
+
+        showResult(resultId);
+        nextBtn.classList.remove('hidden');
+    }
+
+    function showResult(resultId) {
+        const result = results[resultId];
+        const resultArea = document.getElementById('result-area');
+
+        let resultHtml = `
+            <div class="reflection-box p-6 rounded-lg shadow-md mt-6">
+                <h4 class="text-2xl font-bold text-green-700 mb-3">${result.headline}</h4>
+                <p class="text-gray-800 font-semibold mb-3">Systemic Issue Highlighted:</p>
+                <p class="text-gray-700 mb-4">${result.systemicIssue}</p>
+                <hr class="border-green-300">
+                <p class="text-lg font-bold text-green-800 mt-4">Class Discussion Prompt:</p>
+                <p class="text-gray-700 italic">${result.discussionPrompt}</p>
+            </div>
+        `;
+
+        resultArea.innerHTML = resultHtml;
+        resultArea.classList.remove('hidden');
+    }
+
+    function loadNextScenario() {
+        loadScenario(currentScenarioIndex + 1);
+    }
+
+    function showEndScreen() {
+        gameContent.innerHTML = `
+            <div class="text-center py-20 bg-blue-50 rounded-lg shadow-inner">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">All Scenarios Complete!</h2>
+                <p class="text-gray-600 mb-6">Great work reflecting on these complex issues. The primary goal of this exercise is to shift the conversation from individual blame to **systemic solutions**.</p>
+                <p class="text-lg font-semibold text-blue-600">You now have four discussion prompts (one from each scenario) to launch your class conversation.</p>
+            </div>
+        `;
+        nextBtn.classList.add('hidden');
+        restartBtn.classList.remove('hidden');
+    }
+
+    function restartGame() {
+        loadScenario(0);
+        restartBtn.classList.add('hidden');
+    }
+
+    // Initialize the game
+    loadScenario(0);
+
+</script>
+</body>
+</html>
